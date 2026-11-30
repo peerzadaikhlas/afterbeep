@@ -6,6 +6,7 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.os.build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -34,7 +35,9 @@ class StatusService : Service() {
     override fun onCreate() {
         super.onCreate()
         val app = AfterbeepApp.instance
-        startForeground(ID, build(View.from(app)), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        val first = build(View.from(app))
+if (Build.VERSION.SDK_INT >= 34) startForeground(ID, first, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+else startForeground(ID, first)
         // This service keeps our process alive, so it's also where we keep watching for a chance to start.
         if (!app.engine.status.value.running && app.repository.settings.state.value.paired) app.engine.startWhenReady()
         scope.launch {
