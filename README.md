@@ -17,7 +17,6 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-FFB547"></a>
 </p>
 
-
 ---
 
 ## Why
