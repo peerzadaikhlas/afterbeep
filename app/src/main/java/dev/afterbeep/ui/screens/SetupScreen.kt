@@ -1,7 +1,7 @@
 package dev.afterbeep.ui.screens
 
 import android.Manifest
-import android.os.Build
+import android.os.build
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.provider.Settings
