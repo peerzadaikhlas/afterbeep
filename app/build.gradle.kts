@@ -17,12 +17,12 @@ android {
 
     defaultConfig {
         applicationId = "dev.afterbeep"
-        minSdk = 33          // call-interception APIs + CALL_SCREENING mode
+        minSdk = 31       // call-interception APIs + CALL_SCREENING mode
         targetSdk = 36
         versionCode = 21
-        versionName = "1.0.0"
+        versionName = "1.0.0-12"
         // Every phone it targets (Android 13+, OnePlus 13s / Nord CE 2 Lite) is 64-bit ARM.
-        ndk { abiFilters += listOf("arm64-v8a") }
+        ndk { abiFilters += listOf("arm64-v8a, armeabi-v7a") }
     }
 
     // Release key lives outside git (keystore/ + keystore.properties). Back it up: every future update must be
