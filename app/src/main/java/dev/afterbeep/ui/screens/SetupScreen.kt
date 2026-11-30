@@ -1,6 +1,7 @@
 package dev.afterbeep.ui.screens
 
 import android.Manifest
+import android.os.Build
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.provider.Settings
@@ -69,10 +70,14 @@ fun SetupScreen(vm: MainViewModel, onFinish: () -> Unit) {
     var permsTick by remember { mutableIntStateOf(0) }
 
     val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permsAsked = true; permsTick++ }
-    val permsOk = remember(permsTick) {
-        listOf(Manifest.permission.POST_NOTIFICATIONS, Manifest.permission.READ_CONTACTS)
-            .all { ctx.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
-    }
+   // POST_NOTIFICATIONS only exists from Android 13; on Android 12 notifications are allowed by default.
+val neededPerms = remember {
+    if (Build.VERSION.SDK_INT >= 33) arrayOf(Manifest.permission.POST_NOTIFICATIONS, Manifest.permission.READ_CONTACTS)
+    else arrayOf(Manifest.permission.READ_CONTACTS)
+}
+val permsOk = remember(permsTick) {
+    neededPerms.all { ctx.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
+}
     val paired = settings.paired || pairing is PairingState.Paired
     val usb by vm.engine.usbDebug.collectAsStateWithLifecycle()
     val step = when { !(permsOk || permsAsked) -> 0; !paired -> 1; !usb -> 2; !status.running -> 3; else -> 4 }
@@ -93,8 +98,7 @@ fun SetupScreen(vm: MainViewModel, onFinish: () -> Unit) {
 
         Step(1, "Allow notifications & contacts", "So new messages ping you and show caller names.", done = step > 0, active = step == 0) {
             BeepButton("Allow") {
-                permLauncher.launch(arrayOf(Manifest.permission.POST_NOTIFICATIONS, Manifest.permission.READ_CONTACTS))
-            }
+               permLauncher.launch(neededPerms) 
         }
         Step(
             2, "Pair with Wireless debugging",
