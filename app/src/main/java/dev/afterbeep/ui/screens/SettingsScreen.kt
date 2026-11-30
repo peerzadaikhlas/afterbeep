@@ -1,6 +1,7 @@
 package dev.afterbeep.ui.screens
 
 import android.Manifest
+import android.os.Build
 import android.content.Intent
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -171,13 +172,19 @@ fun SettingsScreen(vm: MainViewModel) {
             )
             Spacer(Modifier.height(12.dp))
             GhostButton("Add to Quick Settings") {
-                ctx.getSystemService(android.app.StatusBarManager::class.java).requestAddTileService(
-                    android.content.ComponentName(ctx, dev.afterbeep.engine.VoicemailTile::class.java),
-                    "Voicemail",
-                    android.graphics.drawable.Icon.createWithResource(ctx, dev.afterbeep.R.drawable.ic_stat_beep),
-                    ctx.mainExecutor,
-                ) { }
-            }
+               if (Build.VERSION.SDK_INT >= 33) {
+    ctx.getSystemService(android.app.StatusBarManager::class.java).requestAddTileService(
+        android.content.ComponentName(ctx, dev.afterbeep.engine.VoicemailTile::class.java),
+        "Voicemail",
+        android.graphics.drawable.Icon.createWithResource(ctx, dev.afterbeep.R.drawable.ic_stat_beep),
+        ctx.mainExecutor,
+    ) { }
+} else {
+    android.widget.Toast.makeText(
+        ctx, "Pull the shade down twice, tap the pencil (Edit) and drag Voicemail into your tiles.",
+        android.widget.Toast.LENGTH_LONG,
+    ).show()
+}
         }
         Card {
             Text("New voicemail notifications", style = MaterialTheme.typography.titleMedium, color = Ab.Text)
